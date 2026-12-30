@@ -1,0 +1,89 @@
+<Window x:Class="QuickTranslate.TranslateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="轻译 · Google 翻译" Background="White"
+        Width="840" Height="530" MinWidth="380" MinHeight="300"
+        Topmost="True" WindowStyle="None"
+        WindowStartupLocation="Manual" ResizeMode="CanResize"
+        FontFamily="Segoe UI, Microsoft YaHei UI" TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True" PreviewKeyDown="OnPreviewKeyDown" Deactivated="OnDeactivated">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="45" ResizeBorderThickness="6" CornerRadius="0"
+                      GlassFrameThickness="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#374764"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Tile" CornerRadius="6" Padding="{TemplateBinding Padding}"
+                                Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tile" Property="Background" Value="#E3EBFF"/>
+                                <Setter Property="Foreground" Value="#134DD1"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Tile" Property="Background" Value="#CBDDFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Border BorderThickness="1" BorderBrush="#C5CEDD">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="46"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="32"/>
+            </Grid.RowDefinitions>
+            <Border Background="#F5F8FF" BorderThickness="0,0,0,1" BorderBrush="#E0E6F2">
+                <DockPanel Margin="14,0,8,0" LastChildFill="False">
+                    <Image Source="QuickTranslate.ico" Width="24" Height="24"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="Bold"
+                               FontSize="15" Foreground="#18294A" Text="轻译"/>
+                    <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12"
+                               Foreground="#5B6D8D" Text="QuickTranslate"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button ToolTip="清空并重新打开翻译页" Click="ClearClick" AutomationProperties.Name="清空">
+                            <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M3,8 L13,8 M8,3 L8,13"/>
+                        </Button>
+                        <Button ToolTip="隐藏到托盘 (Esc)" Click="HideClick" AutomationProperties.Name="隐藏">
+                            <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M3,3 L13,13 M13,3 L3,13"/>
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Grid x:Name="WebHost" Grid.Row="1"/>
+            <StackPanel x:Name="Notice" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
+                <TextBlock x:Name="NoticeTitle" Text="正在打开 Google 翻译…" FontSize="17" FontWeight="SemiBold"
+                           TextAlignment="Center" Foreground="#1C3255"/>
+                <TextBlock x:Name="NoticeDetail" Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap"
+                           FontSize="13" Foreground="#5D6C84"/>
+                <Button x:Name="Retry" Click="RetryClick" Visibility="Collapsed" Margin="0,20,0,0"
+                        Content="重新加载" Padding="20,8" Background="#EDF3FF" Foreground="#164EC4"
+                        HorizontalAlignment="Center"/>
+            </StackPanel>
+            <Border Grid.Row="2" Background="#F8FAFE" BorderThickness="0,1,0,0" BorderBrush="#E1E7F0">
+                <DockPanel Margin="15,0,15,0" VerticalAlignment="Center" TextBlock.FontSize="12" TextBlock.Foreground="#52617A">
+                    <TextBlock DockPanel.Dock="Right" Margin="12,0,0,0" Text="Esc  隐藏"/>
+                    <TextBlock x:Name="Status" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
