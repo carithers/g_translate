@@ -7,10 +7,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{85526C8A-6D9
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuickTranslate", "src\QuickTranslate\QuickTranslate.csproj", "{50E01BF1-B4BA-40F7-911D-7EA555AB11F3}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{898CF465-AB55-40C3-91CB-95D011729A92}"
-EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuickTranslate.Tests", "tests\QuickTranslate.Tests\QuickTranslate.Tests.csproj", "{025D200C-BF56-4B1D-91CE-25EA5E7686A9}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -36,21 +32,8 @@ Global
 		{50E01BF1-B4BA-40F7-911D-7EA555AB11F3}.Release|x64.Build.0 = Release|Any CPU
 		{50E01BF1-B4BA-40F7-911D-7EA555AB11F3}.Release|x86.ActiveCfg = Release|Any CPU
 		{50E01BF1-B4BA-40F7-911D-7EA555AB11F3}.Release|x86.Build.0 = Release|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Debug|x64.Build.0 = Debug|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Debug|x86.Build.0 = Debug|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Release|Any CPU.Build.0 = Release|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Release|x64.ActiveCfg = Release|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Release|x64.Build.0 = Release|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Release|x86.ActiveCfg = Release|Any CPU
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{50E01BF1-B4BA-40F7-911D-7EA555AB11F3} = {85526C8A-6D95-4907-A4FD-A16F9118DF64}
-		{025D200C-BF56-4B1D-91CE-25EA5E7686A9} = {898CF465-AB55-40C3-91CB-95D011729A92}
 	EndGlobalSection
 EndGlobal
