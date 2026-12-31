@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="QuickTranslate.ico" />
+    <EmbeddedResource Include="CompactLayout.js" LogicalName="QuickTranslate.CompactLayout.js" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4022.49" />
     <Reference Include="UIAutomationClient" />
     <Reference Include="UIAutomationTypes" />

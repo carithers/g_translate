@@ -2,13 +2,13 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="轻译 · Google 翻译" Background="White"
-        Width="840" Height="530" MinWidth="380" MinHeight="300"
+        Width="720" Height="320" MinWidth="380" MinHeight="240"
         Topmost="True" WindowStyle="None"
         WindowStartupLocation="Manual" ResizeMode="CanResize"
         FontFamily="Segoe UI, Microsoft YaHei UI" TextOptions.TextFormattingMode="Display"
         UseLayoutRounding="True" PreviewKeyDown="OnPreviewKeyDown" Deactivated="OnDeactivated">
     <WindowChrome.WindowChrome>
-        <WindowChrome CaptionHeight="45" ResizeBorderThickness="6" CornerRadius="0"
+        <WindowChrome CaptionHeight="31" ResizeBorderThickness="5" CornerRadius="0"
                       GlassFrameThickness="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
     <Window.Resources>
@@ -42,28 +42,31 @@
     <Border BorderThickness="1" BorderBrush="#C5CEDD">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="46"/>
+                <RowDefinition Height="36"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="32"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <Border Background="#F5F8FF" BorderThickness="0,0,0,1" BorderBrush="#E0E6F2">
-                <DockPanel Margin="14,0,8,0" LastChildFill="False">
-                    <Image Source="QuickTranslate.ico" Width="24" Height="24"
+                <DockPanel Margin="10,0,6,0" LastChildFill="False">
+                    <Image Source="QuickTranslate.ico" Width="20" Height="20"
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="Bold"
-                               FontSize="15" Foreground="#18294A" Text="轻译"/>
-                    <TextBlock Margin="10,0,0,0" VerticalAlignment="Center" FontSize="12"
-                               Foreground="#5B6D8D" Text="QuickTranslate"/>
+                               FontSize="14" Foreground="#18294A" Text="轻译"/>
+                    <TextBlock Margin="9,0,0,0" VerticalAlignment="Center" FontSize="12"
+                               Foreground="#526887" Text="Google 翻译" ToolTip="选中文字，连按两次 Ctrl+C 发送到 Google 翻译"/>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button ToolTip="清空并重新打开翻译页" Click="ClearClick" AutomationProperties.Name="清空">
+                        <Button x:Name="LayoutButton" Height="26" Padding="9,0" FontSize="12"
+                                IsEnabled="False" Visibility="Hidden" Click="LayoutClick"/>
+                        <Border Width="1" Height="13" Background="#D9E1EE" Margin="5,0"/>
+                        <Button Width="32" Height="26" Padding="0" ToolTip="清空并重新打开翻译页" Click="ClearClick" AutomationProperties.Name="清空">
                             <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                   StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                  Data="M3,8 L13,8 M8,3 L8,13"/>
+                                  Data="M1,7 L13,7 M7,1 L7,13"/>
                         </Button>
-                        <Button ToolTip="隐藏到托盘 (Esc)" Click="HideClick" AutomationProperties.Name="隐藏">
+                        <Button Width="32" Height="26" Padding="0" ToolTip="隐藏到托盘 (Esc)" Click="HideClick" AutomationProperties.Name="隐藏">
                             <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                   StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                                  Data="M3,3 L13,13 M13,3 L3,13"/>
+                                  Data="M1,1 L11,11 M11,1 L1,11"/>
                         </Button>
                     </StackPanel>
                 </DockPanel>
@@ -78,11 +81,9 @@
                         Content="重新加载" Padding="20,8" Background="#EDF3FF" Foreground="#164EC4"
                         HorizontalAlignment="Center"/>
             </StackPanel>
-            <Border Grid.Row="2" Background="#F8FAFE" BorderThickness="0,1,0,0" BorderBrush="#E1E7F0">
-                <DockPanel Margin="15,0,15,0" VerticalAlignment="Center" TextBlock.FontSize="12" TextBlock.Foreground="#52617A">
-                    <TextBlock DockPanel.Dock="Right" Margin="12,0,0,0" Text="Esc  隐藏"/>
-                    <TextBlock x:Name="Status" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-                </DockPanel>
+            <Border x:Name="StatusBar" Grid.Row="2" Background="#FFF8E9" Visibility="Collapsed"
+                    BorderThickness="0,1,0,0" BorderBrush="#F2E4C5" Padding="12,5">
+                <TextBlock x:Name="Status" FontSize="12" Foreground="#78490D" TextWrapping="Wrap"/>
             </Border>
         </Grid>
     </Border>

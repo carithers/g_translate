@@ -12,6 +12,12 @@ namespace QuickTranslate
     internal sealed class TranslationPage : IDisposable
     {
         private const string Home = "https://translate.google.com/?hl=zh-CN&sl=auto&tl=zh-CN&op=translate";
+        private static readonly Lazy<string> LayoutScript = new Lazy<string>(() =>
+        {
+            using var stream = typeof(TranslationPage).Assembly.GetManifestResourceStream("QuickTranslate.CompactLayout.js");
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd();
+        });
         private readonly Panel _host;
         private readonly WebView2 _view;
         private TaskCompletionSource<bool> _navigation;
@@ -143,10 +149,31 @@ namespace QuickTranslate
             return false;
         }
 
+        // 样式是可选增强。切换只增删本应用的样式表，保留当前输入、译文及语言。
+        // true 和 false 分别表示已确认的精简与原版布局，null 表示执行失败。
+        internal async Task<bool?> SetCompactAsync(bool enabled)
+        {
+            try
+            {
+                var core = _view.CoreWebView2;
+                if (_disposed || core == null || !IsTranslationSite(core.Source))
+                    return null;
+                string script = LayoutScript.Value + (enabled ? "(true)" : "(false)");
+                string result = await core.ExecuteScriptAsync(script);
+                return result switch { "true" => true, "false" => false, _ => null };
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.TraceWarning("Layout: {0}", ex.GetType().Name);
+                return null;
+            }
+        }
+
         internal void Show()
         {
             _view.Visibility = Visibility.Visible;
-            _view.Focus();
+            if (Window.GetWindow(_view)?.IsActive == true)
+                _view.Focus();
         }
 
         internal void Hide() => _view.Visibility = Visibility.Hidden;

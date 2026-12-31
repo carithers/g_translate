@@ -15,6 +15,7 @@ namespace QuickTranslate
     {
         private const int LoadTimeoutMs = 20000;
         private const int FillTimeoutMs = 5000;
+        private const int LayoutTimeoutMs = 2000;
         private readonly DispatcherTimer _activationWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(32) };
         private IntPtr _previousForeground;
         private TranslationPage _page;
@@ -24,6 +25,9 @@ namespace QuickTranslate
         private bool _fromHotkey;
         private bool _dirty;
         private bool _closed;
+        private bool _preferCompact = true;
+        private bool? _compactShown;
+        private string _inputWarning;
 
         public TranslateWindow()
         {
@@ -74,13 +78,17 @@ namespace QuickTranslate
             if (!IsVisible)
             {
                 WindowState = WindowState.Normal;
-                PlaceNearCursor();
+                if (ShowActivated)
+                    PlaceNearCursor();
                 Show();
             }
-            Activate();
-            _previousForeground = GetForegroundWindow();
-            if (_previousForeground != new WindowInteropHelper(this).Handle)
-                _activationWatch.Start();
+            if (ShowActivated)
+            {
+                Activate();
+                _previousForeground = GetForegroundWindow();
+                if (_previousForeground != new WindowInteropHelper(this).Handle)
+                    _activationWatch.Start();
+            }
             DisplayTranslation();
         }
 
@@ -117,9 +125,9 @@ namespace QuickTranslate
             NoticeTitle.Text = "正在打开 Google 翻译…";
             NoticeDetail.Text = "自动检测语言 → 简体中文";
             Retry.Visibility = Visibility.Collapsed;
-            Status.Text = _text.Length > 0
-                ? $"已选 {_text.Length} 个字符  ·  使用 Google 在线翻译"
-                : _fromHotkey ? "未获取到本次复制的文字或有效选区，可手动粘贴最多 5,000 个字符" : "选中文字，连按两次 Ctrl+C 发送到 Google 翻译";
+            _inputWarning = null;
+            StatusBar.Visibility = Visibility.Collapsed;
+            LayoutButton.Visibility = Visibility.Hidden;
             try
             {
                 if (_page == null || _dirty)
@@ -137,8 +145,13 @@ namespace QuickTranslate
                 bool filled = await fill;
                 if (version != _version || _page == null)
                     return;
-                if (!filled && _text.Length > 0)
-                    Status.Text = $"已获取 {_text.Length} 个字符，网页未能自动填入，请手动粘贴";
+                if (_fromHotkey && _text.Length == 0)
+                    _inputWarning = "未获取到本次复制的文字或有效选区，可手动粘贴最多 5,000 个字符";
+                else if (!filled && _text.Length > 0)
+                    _inputWarning = $"已获取 {_text.Length} 个字符，网页未能自动填入，请手动粘贴";
+                await ApplyLayoutAsync(version);
+                if (version != _version || _page == null)
+                    return;
                 Notice.Visibility = Visibility.Collapsed;
                 _page.Show();
             }
@@ -150,6 +163,41 @@ namespace QuickTranslate
                     ShowError(ex);
                 }
             }
+        }
+
+        private async Task ApplyLayoutAsync(int version)
+        {
+            LayoutButton.IsEnabled = false;
+            var layout = _page.SetCompactAsync(_preferCompact);
+            bool? compact = await Task.WhenAny(layout, Task.Delay(LayoutTimeoutMs)) == layout ? await layout : null;
+            if (version != _version || _page == null)
+                return;
+            _compactShown = compact;
+            LayoutButton.Content = compact switch { true => "原版", false => "精简", null => "重试" };
+            LayoutButton.ToolTip = compact switch
+            {
+                true => "显示完整 Google 翻译网页",
+                false => "切换到精简布局",
+                null => "重新应用页面布局"
+            };
+            LayoutButton.Visibility = Visibility.Visible;
+            LayoutButton.IsEnabled = true;
+            string warning = _inputWarning;
+            if (warning == null && compact == null)
+                warning = "页面布局切换失败，可点击标题栏的“重试”";
+            else if (warning == null && _preferCompact && compact == false)
+                warning = "当前网页不支持精简布局，已显示原版网页";
+            Status.Text = warning;
+            StatusBar.Visibility = warning == null ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        private async void LayoutClick(object sender, RoutedEventArgs args)
+        {
+            if (_page == null || !LayoutButton.IsEnabled)
+                return;
+            if (_compactShown.HasValue)
+                _preferCompact = !_compactShown.Value;
+            await ApplyLayoutAsync(_version);
         }
 
         private void OnPageFailed()
@@ -168,11 +216,12 @@ namespace QuickTranslate
 
         private void ShowError(Exception error)
         {
+            LayoutButton.Visibility = Visibility.Hidden;
             NoticeTitle.Text = "无法打开 Google 翻译";
             NoticeDetail.Text = error is WebView2RuntimeNotFoundException
                 ? "请安装 Microsoft Edge WebView2 运行时后重试。"
                 : $"请检查网络能否访问 translate.google.com，以及 WebView2 运行时是否正常。\n{error.GetType().Name} · 0x{error.HResult:X8}";
-            Status.Text = "翻译页加载失败";
+            StatusBar.Visibility = Visibility.Collapsed;
             Notice.Visibility = Retry.Visibility = Visibility.Visible;
         }
 
